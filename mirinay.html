@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuenca del Miriñay, incendios 2022</title>
+<meta name="description" content="Mapa interactivo: severidad del fuego (dNBR) y NDVI en la cuenca del río Miriñay (Corrientes) durante los incendios de 2021-2022, con Sentinel-2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b60;--bg:#fafaf8;--card:#fff;--line:#e4e2dd;--accent:#8e1b4c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:flex;flex-direction:column}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header a.back{color:var(--muted);text-decoration:none;font-size:14px}
+header h1{font-size:18px;margin:0;font-weight:700}
+.wrap{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:60vh}
+.base{filter:grayscale(1) brightness(1.06) contrast(.85)}
+.leaflet-image-layer{image-rendering:pixelated}
+aside{width:340px;padding:18px 16px;overflow:auto;background:var(--card);border-left:1px solid var(--line);font-size:14px;line-height:1.5}
+aside h2{font-size:15px;margin:18px 0 8px}
+label.layer{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.key{display:flex;flex-direction:column;gap:4px;margin:8px 0 0 24px;font-size:13px}
+.key span{display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:12px;display:inline-block;border-radius:2px}
+.grad{height:10px;border-radius:2px;background:linear-gradient(90deg,#ffffe5,#d9f0a3,#78c679,#238443,#004529);margin:8px 0 2px 24px}
+.gl{display:flex;justify-content:space-between;margin-left:24px;font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 0 4px 8px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+.op{margin-top:10px;font-size:13px;color:var(--muted)}
+.note{color:var(--muted);font-size:12.5px}
+@media (max-width:760px){.wrap{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line)}#map{min-height:55vh}}
+</style>
+</head>
+<body>
+<header><a class="back" href="./">← Portfolio</a><h1>Cuenca del río Miriñay: incendios 2021-2022</h1></header>
+<div class="wrap">
+<div id="map"></div>
+<aside>
+  <h2 style="margin-top:0">Capa</h2>
+  <label class="layer"><input type="radio" name="l" value="dnbr" checked>Severidad del fuego (dNBR)</label>
+  <div class="key">
+    <span><i class="sw" style="background:#f4d03f"></i>Baja o cambio por sequía</span>
+    <span><i class="sw" style="background:#e67e22"></i>Moderada-baja</span>
+    <span><i class="sw" style="background:#b01c2e"></i>Moderada-alta y alta</span>
+  </div>
+  <label class="layer" style="margin-top:12px"><input type="radio" name="l" value="pre">NDVI noviembre 2021 (antes)</label>
+  <label class="layer"><input type="radio" name="l" value="post">NDVI marzo 2022 (después)</label>
+  <div class="grad"></div><div class="gl"><span>0</span><span>0,45</span><span>0,9</span></div>
+  <div class="op"><label>Transparencia <input type="range" id="op" min="0.2" max="1" step="0.05" value="0.9"></label></div>
+
+  <h2>Resultados</h2>
+  <table>
+    <tr><th>Severidad (dNBR)</th><th>km²</th><th>% cuenca</th></tr>
+    <tr><td>Baja o sequía (0,10 a 0,27)</td><td>3.640</td><td>31%</td></tr>
+    <tr><td>Moderada-baja (0,27 a 0,44)</td><td>1.192</td><td>10%</td></tr>
+    <tr><td>Moderada-alta y alta (&gt; 0,44)</td><td>329</td><td>3%</td></tr>
+  </table>
+  <p>Unos 1.500 km² de la cuenca (13%) muestran quema de severidad moderada o alta, sobre todo en el norte y a lo largo de los esteros y el río. Es coherente con el 12% de la provincia que informó el INTA en marzo de 2022.</p>
+  <p>La clase baja mezcla quema leve con vegetación seca por la sequía de ese verano: el NDVI medio bajó de 0,59 a 0,56.</p>
+  <h2>Método</h2>
+  <p class="note">Sentinel-2 L2A (Copernicus/ESA, vía Element 84): medianas sin nubes de noviembre de 2021 y de marzo de 2022, a 80 m. NBR = (B8A − B12) / (B8A + B12); dNBR = NBR antes − NBR después, con las clases del USGS. NDVI = (B08 − B04) / (B08 + B04). Se excluye el agua.</p>
+  <p class="note">El límite de la cuenca lo delimité con el DEM Copernicus de 90 m (unos 11.900 km²). En los esteros el relieve es muy plano, así que el borde es aproximado.</p>
+  <p class="note">Procesamiento en Python (rasterio, numpy, pysheds). Mapa: Leaflet. Autor: Lucas P. Godoy.</p>
+</aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const B=[[-30.406755,-58.431663],[-28.094169,-56.387149]];
+const map=L.map('map').fitBounds(B);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Sentinel-2: Copernicus/ESA',maxZoom:15,className:'base'}).addTo(map);
+const src={dnbr:'img/mir_dnbr.png',pre:'img/mir_ndvi_pre.png',post:'img/mir_ndvi_post.png'};
+let ov=L.imageOverlay(src.dnbr,B,{opacity:.9}).addTo(map);
+fetch('data/mirinay_cuenca.geojson').then(r=>r.json()).then(g=>{const c=L.geoJSON(g,{style:{color:'#1d1d1f',weight:2,fill:false}}).addTo(map);map.fitBounds(c.getBounds(),{padding:[10,10]});});
+document.querySelectorAll('input[name=l]').forEach(i=>i.onchange=()=>ov.setUrl(src[i.value]));
+document.getElementById('op').oninput=e=>ov.setOpacity(+e.target.value);
+</script>
+</body>
+</html>
