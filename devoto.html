@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distrito del Vino, Villa Devoto</title>
+<meta name="description" content="Mapa interactivo: gastronomía, vinotecas y obras en construcción en el Distrito del Vino (Villa Devoto, CABA), 2017 vs 2022.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b60;--bg:#fafaf8;--card:#fff;--line:#e4e2dd;--vino:#8e1b4c;--gastro:#3b6ea8;--obra:#e0a030}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:flex;flex-direction:column}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header a.back{color:var(--muted);text-decoration:none;font-size:14px}
+header h1{font-size:18px;margin:0;font-weight:700}
+.wrap{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:60vh}
+aside{width:340px;padding:18px 16px;overflow:auto;background:var(--card);border-left:1px solid var(--line);font-size:14px;line-height:1.5}
+aside h2{font-size:15px;margin:18px 0 8px}
+.years{display:flex;gap:6px}
+.years button{flex:1;padding:8px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+.years button.on{background:var(--vino);color:#fff;border-color:var(--vino)}
+label.layer{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sq{width:11px;height:11px;display:inline-block}
+.n{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 0;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+.note{color:var(--muted);font-size:12.5px}
+@media (max-width:760px){.wrap{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line)}#map{min-height:55vh}}
+</style>
+</head>
+<body>
+<header><a class="back" href="./">← Portfolio</a><h1>Distrito del Vino, Villa Devoto: 2017 vs 2022</h1></header>
+<div class="wrap">
+<div id="map"></div>
+<aside>
+  <div class="years"><button data-y="2017">2017</button><button data-y="2022" class="on">2022</button></div>
+  <h2>Capas</h2>
+  <label class="layer"><input type="checkbox" data-c="gastro" checked><span class="dot" style="background:var(--gastro)"></span>Gastronomía<span class="n" id="n-gastro"></span></label>
+  <label class="layer"><input type="checkbox" data-c="vino" checked><span class="dot" style="background:var(--vino)"></span>Vinotecas<span class="n" id="n-vino"></span></label>
+  <label class="layer"><input type="checkbox" data-c="obra" checked><span class="dot" style="background:var(--obra)"></span>Obras en construcción<span class="n" id="n-obra"></span></label>
+  <h2>Cambio dentro del distrito</h2>
+  <table>
+    <tr><th></th><th>2017</th><th>2022</th></tr>
+    <tr><td>Gastronomía (incl. vinotecas)</td><td>223</td><td>265</td></tr>
+    <tr><td>Vinotecas</td><td>6</td><td>13</td></tr>
+    <tr><td>Obras en construcción</td><td>58</td><td>212</td></tr>
+  </table>
+  <h2>Qué muestra</h2>
+  <p>La Ley 6447 (2021) creó el Distrito del Vino en Villa Devoto, Villa del Parque y La Paternal, con beneficios para la actividad vitivinícola y gastronómica. Comparo los relevamientos de usos del suelo del GCBA antes (2017) y después (2022) de la ley.</p>
+  <p>La gastronomía crece un 19% y las vinotecas se duplican, pero el cambio más fuerte es la construcción: las obras casi se cuadruplican.</p>
+  <h2>Método</h2>
+  <p class="note">Fuente: GCBA, Relevamiento de Usos del Suelo 2017 y 2022-2024 (BA Data). El relevamiento 2022 no trae coordenadas: las uní desde 2017 por sección-manzana-parcela (99% de coincidencia). El límite del distrito es aproximado, trazado con las calles del Art. 2 de la ley. Las metodologías de ambos relevamientos difieren, así que los totales son indicativos.</p>
+  <p class="note">Procesamiento en Python (pandas, geopandas). Mapa: Leaflet. Autor: Lucas P. Godoy.</p>
+</aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const map=L.map('map',{preferCanvas:true}).setView([-34.603,-58.497],14);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap, &copy; CARTO',maxZoom:19}).addTo(map);
+const col={gastro:'#3b6ea8',vino:'#8e1b4c',obra:'#e0a030'};
+const name={gastro:'Gastronomía',vino:'Vinoteca',obra:'Obra en construcción'};
+let year=2022,on={gastro:true,vino:true,obra:true},pts=[],layer=L.layerGroup().addTo(map);
+fetch('data/distrito.geojson').then(r=>r.json()).then(g=>{const d=L.geoJSON(g,{style:{color:'#6b1d3a',weight:2,dashArray:'6 5',fill:true,fillOpacity:.04}}).addTo(map);map.fitBounds(d.getBounds(),{padding:[10,10]});});
+fetch('data/devoto.geojson').then(r=>r.json()).then(g=>{pts=g.features;draw();});
+function draw(){
+  layer.clearLayers();const n={gastro:0,vino:0,obra:0};
+  for(const c of ['obra','gastro','vino'])for(const f of pts){const p=f.properties;if(p.y!==year||p.c!==c)continue;n[c]++;if(!on[c])continue;
+    const [x,y]=f.geometry.coordinates;
+    L.circleMarker([y,x],{radius:c==='vino'?7:4.5,color:c==='vino'?'#fff':col[c],weight:c==='vino'?1.5:0,fillColor:col[c],fillOpacity:.9})
+     .bindPopup(`<b>${name[c]}</b><br>${p.u||''}<br>${p.d}<br><small>Relevamiento ${p.y}</small>`).addTo(layer);}
+  for(const c in n)document.getElementById('n-'+c).textContent=n[c];
+}
+document.querySelectorAll('.years button').forEach(b=>b.onclick=()=>{year=+b.dataset.y;document.querySelectorAll('.years button').forEach(x=>x.classList.toggle('on',x===b));draw();});
+document.querySelectorAll('input[data-c]').forEach(i=>i.onchange=()=>{on[i.dataset.c]=i.checked;draw();});
+</script>
+</body>
+</html>

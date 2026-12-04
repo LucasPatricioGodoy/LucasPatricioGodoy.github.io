@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucas P. Godoy · Portfolio SIG</title>
+<meta name="description" content="Portfolio de Lucas Patricio Godoy, geógrafo y analista SIG: mapas, análisis espacial y mapas web.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b60;--bg:#fafaf8;--card:#fff;--line:#e4e2dd;--accent:#8e1b4c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+main{max-width:960px;margin:0 auto;padding:48px 16px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px}
+.role{font-size:18px;color:var(--muted);margin:0 0 18px}
+.links a{color:var(--accent);font-weight:600;margin-right:18px;text-decoration:none}
+.links a:hover{text-decoration:underline}
+section{margin-top:44px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:22px}
+.card img{width:100%;display:block;border-bottom:1px solid var(--line)}
+.card .body{padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tags span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:8px 14px;border-radius:6px;font-weight:600;font-size:14px;margin-right:8px}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.soon{color:var(--muted);font-size:14px}
+ul.skills{columns:2;padding-left:18px;margin:0}
+@media (max-width:600px){h1{font-size:28px}ul.skills{columns:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lucas Patricio Godoy</h1>
+  <p class="role">Geógrafo · Analista SIG · Buenos Aires</p>
+  <p>Geógrafo (UNTREF, título en trámite) y estudiante de la Licenciatura en Sistemas de Información Geográfica. Trabajo con datos abiertos, análisis espacial y mapas web, y sumo experiencia como desarrollador front-end. Me interesan la geografía urbana, el ordenamiento territorial y el ambiente.</p>
+  <p class="links"><a href="https://www.linkedin.com/in/lucas-patricio-godoy">LinkedIn</a><a href="https://github.com/LucasPatricioGodoy">GitHub</a></p>
+
+  <section>
+    <h2>Proyectos</h2>
+    <article class="card">
+      <img src="devoto_2017_2022.png" alt="Mapa comparativo del Distrito del Vino, 2017 y 2022: gastronomía, vinotecas y obras en construcción">
+      <div class="body">
+        <h3>Distrito del Vino, Villa Devoto: cambios de uso del suelo 2017-2022</h3>
+        <p>¿Qué cambió en el barrio después de la Ley 6447 (2021)? Comparé los relevamientos de usos del suelo del GCBA de 2017 y 2022 dentro del distrito. La gastronomía pasa de 223 a 265 locales, las vinotecas de 6 a 13 y las obras en construcción de 58 a 212. Sobre calle Mercedes, en cambio, crece el peso de la gastronomía mientras se vacían locales del comercio de barrio.</p>
+        <div class="tags"><span>Python</span><span>pandas / geopandas</span><span>Datos abiertos BA Data</span><span>Leaflet</span><span>Geografía urbana</span></div>
+        <a class="btn" href="devoto.html">Ver mapa interactivo</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <h3>Cuenca del río Miriñay: sequía e incendios 2022</h3>
+        <p>Análisis de la cuenca del Miriñay (Corrientes): uso del suelo, sequía e incendios. Incluye mapas de ubicación y subcuencas propios en base a datos del IGN.</p>
+        <div class="tags"><span>Hidrografía</span><span>Teledetección</span><span>QGIS</span></div>
+        <p class="soon">Mapa de área quemada e índice de vegetación (NDVI) en preparación.</p>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Herramientas</h2>
+    <ul class="skills">
+      <li>QGIS</li>
+      <li>Google Earth Engine e imágenes satelitales</li>
+      <li>Python (pandas, geopandas), SQL y R</li>
+      <li>Mapas web con Leaflet</li>
+      <li>JavaScript, HTML y CSS</li>
+      <li>Cartografía temática y datos abiertos</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
