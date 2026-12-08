@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahía Blanca, inundación 2025</title>
+<meta name="description" content="Mapa interactivo: zonas inundadas en Bahía Blanca en marzo de 2025, población afectada y escuelas primarias y centros de salud dentro del área inundada.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b60;--bg:#fafaf8;--card:#fff;--line:#e4e2dd;--accent:#8e1b4c;--flood:#2b7bb9;--hit:#b01c2e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:flex;flex-direction:column}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header a.back{color:var(--muted);text-decoration:none;font-size:14px}
+header h1{font-size:18px;margin:0;font-weight:700}
+.wrap{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:60vh}
+.base{filter:grayscale(1) brightness(1.06) contrast(.85)}
+aside{width:340px;padding:18px 16px;overflow:auto;background:var(--card);border-left:1px solid var(--line);font-size:14px;line-height:1.5}
+aside h2{font-size:15px;margin:18px 0 8px}
+label.layer{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.sw{width:14px;height:12px;display:inline-block;border-radius:2px;flex:none}
+.dot{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink);display:inline-block;flex:none}
+.sq{width:11px;height:11px;border:1px solid var(--ink);display:inline-block;flex:none}
+.key{display:flex;flex-direction:column;gap:4px;margin:4px 0 0 24px;font-size:13px}
+.key span{display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 0 4px 8px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+.note{color:var(--muted);font-size:12.5px}
+.leaflet-popup-content{font-family:Inter,system-ui,sans-serif;font-size:13px}
+@media (max-width:760px){.wrap{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line)}#map{min-height:55vh}}
+</style>
+</head>
+<body>
+<header><a class="back" href="./">← Portfolio</a><h1>Bahía Blanca: inundación de marzo de 2025</h1></header>
+<div class="wrap">
+<div id="map"></div>
+<aside>
+  <h2 style="margin-top:0">Capas</h2>
+  <label class="layer"><input type="checkbox" data-l="zonas" checked><i class="sw" style="background:var(--flood);opacity:.6"></i>Zonas inundadas</label>
+  <label class="layer"><input type="checkbox" data-l="esc" checked><i class="dot" style="background:var(--hit)"></i>Escuelas primarias</label>
+  <label class="layer"><input type="checkbox" data-l="sal" checked><i class="sq" style="background:var(--hit)"></i>Establecimientos de salud</label>
+  <div class="key">
+    <span><i class="dot" style="background:var(--hit)"></i>Rojo: dentro de la zona inundada</span>
+    <span><i class="dot" style="background:#fff"></i>Blanco: fuera de la zona inundada</span>
+  </div>
+  <label class="layer"><input type="checkbox" data-l="lim" checked><i class="sw" style="border:1.5px dashed var(--ink)"></i>Aglomerado Bahía Blanca</label>
+
+  <h2>Resultados</h2>
+  <table>
+    <tr><th></th><th>Total</th><th>Afectados</th></tr>
+    <tr><td>Escuelas primarias</td><td>41</td><td>18 (44%)</td></tr>
+    <tr><td>Centros de salud</td><td>15</td><td>9 (60%)</td></tr>
+  </table>
+  <p>Las zonas inundadas suman unos 60 km² y casi 134.000 habitantes. Dos zonas concentran el 99% de esa población: el centro de la ciudad, a lo largo del arroyo Napostá Grande y del canal Maldonado (83.500 personas), y el sector este (49.000).</p>
+  <p>Quedaron dentro del área inundada 18 de las 41 escuelas primarias, con unos 5.800 alumnos, y 9 de los 15 centros de salud, entre ellos el Hospital Interzonal Penna. Es decir, buena parte de la infraestructura que se necesita en una emergencia estaba en la zona afectada.</p>
+  <p class="note">Tocá una zona, escuela o centro de salud para ver sus datos.</p>
+  <h2>Método</h2>
+  <p class="note">Georreferencié en QGIS un mapa periodístico de las zonas afectadas por el temporal del 7 de marzo de 2025 (5 puntos de control, POSGAR 2007 / Argentina 4, EPSG:5346) y digitalicé las zonas inundadas. Para cada zona estimé la población y el área.</p>
+  <p class="note">Crucé las zonas con el límite del aglomerado y con las capas de escuelas primarias y establecimientos de salud del aglomerado, mediante selección por ubicación, para ver qué establecimientos quedaron adentro.</p>
+  <p class="note">El límite de la inundación sale de un mapa de prensa, no de imágenes satelitales, así que es aproximado. Procesamiento: QGIS. Mapa: Leaflet. Autor: Lucas P. Godoy.</p>
+</aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const map=L.map('map').fitBounds([[-38.80,-62.44],[-38.65,-62.16]]);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:18,className:'base'}).addTo(map);
+const fmt=n=>Number(n).toLocaleString('es-AR');
+const cap=s=>s.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const layers={};
+const get=f=>fetch('data/'+f).then(r=>r.json());
+Promise.all(['bb_limite.geojson','bb_zonas.geojson','bb_escuelas.geojson','bb_salud.geojson'].map(get)).then(([lim,zon,esc,sal])=>{
+  layers.lim=L.geoJSON(lim,{style:{color:'#1d1d1f',weight:1.5,dashArray:'5 4',fill:false},interactive:false}).addTo(map);
+  layers.zonas=L.geoJSON(zon,{style:{color:'#1c5a8a',weight:1,fillColor:'#2b7bb9',fillOpacity:.45},
+    onEachFeature:(f,l)=>{const p=f.properties;l.bindPopup(`<b>Zona inundada ${p.id}</b><br>Población: ${fmt(p.Poblacion)}<br>Área: ${fmt(p.Area_km2)} km²`)}}).addTo(map);
+  const pt=(shape)=>(f,ll)=>{const inu=f.properties.inundada,o={radius:shape==='sq'?7:5.5,color:'#1d1d1f',weight:1,fillColor:inu?'#b01c2e':'#ffffff',fillOpacity:1};
+    if(shape==='sq')return L.marker(ll,{zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[13,13],html:`<div style="width:13px;height:13px;border:1.5px solid #1d1d1f;background:${o.fillColor}"></div>`})});return L.circleMarker(ll,o)};
+  const pop=(f,l)=>{const p=f.properties;l.bindPopup(`<b>${cap(p.NOMBRE)}</b><br>${p.SECTOR==1?'Estatal':'Privado'}${p.MATRICULA?` · ${fmt(p.MATRICULA)} alumnos`:''}<br>${p.inundada?'<b style="color:#b01c2e">Dentro de la zona inundada</b>':'Fuera de la zona inundada'}`)};
+  layers.esc=L.geoJSON(esc,{pointToLayer:pt('dot'),onEachFeature:pop}).addTo(map);
+  layers.sal=L.geoJSON(sal,{pointToLayer:pt('sq'),onEachFeature:pop}).addTo(map);
+});
+document.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{const l=layers[i.dataset.l];if(l)i.checked?l.addTo(map):map.removeLayer(l)});
+</script>
+</body>
+</html>
