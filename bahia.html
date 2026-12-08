@@ -41,11 +41,12 @@ td:first-child,th:first-child{text-align:left}
 <aside>
   <h2 style="margin-top:0">Capas</h2>
   <label class="layer"><input type="checkbox" data-l="zonas" checked><i class="sw" style="background:var(--flood);opacity:.6"></i>Zonas inundadas</label>
-  <label class="layer"><input type="checkbox" data-l="esc" checked><i class="dot" style="background:var(--hit)"></i>Escuelas primarias</label>
-  <label class="layer"><input type="checkbox" data-l="sal" checked><i class="sq" style="background:var(--hit)"></i>Establecimientos de salud</label>
-  <div class="key">
-    <span><i class="dot" style="background:var(--hit)"></i>Rojo: dentro de la zona inundada</span>
-    <span><i class="dot" style="background:#fff"></i>Blanco: fuera de la zona inundada</span>
+  <label class="layer"><input type="checkbox" data-l="esc" checked><i class="dot" style="background:var(--hit)"></i><i class="dot" style="background:#fff;margin-left:-4px"></i>Escuelas primarias</label>
+  <label class="layer"><input type="checkbox" data-l="sal" checked><i class="sq" style="background:var(--hit)"></i><i class="sq" style="background:#fff;margin-left:-4px"></i>Establecimientos de salud</label>
+  <div class="key" style="margin-left:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px">
+    <span>En las dos capas:</span>
+    <span><i class="sw" style="background:var(--hit)"></i>Rojo: dentro de la zona inundada</span>
+    <span><i class="sw" style="background:#fff;border:1px solid var(--ink)"></i>Blanco: fuera de la zona inundada</span>
   </div>
   <label class="layer"><input type="checkbox" data-l="lim" checked><i class="sw" style="border:1.5px dashed var(--ink)"></i>Aglomerado Bahía Blanca</label>
 
