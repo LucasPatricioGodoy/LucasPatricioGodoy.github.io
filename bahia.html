@@ -48,6 +48,12 @@ td:first-child,th:first-child{text-align:left}
     <span><i class="sw" style="background:var(--hit)"></i>Rojo: dentro de la zona inundada</span>
     <span><i class="sw" style="background:#fff;border:1px solid var(--ink)"></i>Blanco: fuera de la zona inundada</span>
   </div>
+  <h2>Accesibilidad (isócronas)</h2>
+  <label class="layer"><input type="checkbox" data-l="isoE"><i class="sw" style="background:#3a8a5c;opacity:.6"></i>A pie desde escuelas no inundadas</label>
+  <div class="key"><span><i class="sw" style="background:#3a8a5c;opacity:.75"></i>5 min</span><span><i class="sw" style="background:#3a8a5c;opacity:.3"></i>15 min</span></div>
+  <label class="layer" style="margin-top:8px"><input type="checkbox" data-l="isoS"><i class="sw" style="background:#6b4c9a;opacity:.6"></i>En auto desde hospitales no inundados</label>
+  <div class="key"><span><i class="sw" style="background:#6b4c9a;opacity:.75"></i>10 min</span><span><i class="sw" style="background:#6b4c9a;opacity:.3"></i>20 min</span></div>
+  <h2>Referencia</h2>
   <label class="layer"><input type="checkbox" data-l="lim" checked><i class="sw" style="border:1.5px dashed var(--ink)"></i>Aglomerado Bahía Blanca</label>
 
   <h2>Resultados</h2>
@@ -58,11 +64,13 @@ td:first-child,th:first-child{text-align:left}
   </table>
   <p>Las zonas inundadas suman unos 60 km² y casi 134.000 habitantes. Dos zonas concentran el 99% de esa población: el centro de la ciudad, a lo largo del arroyo Napostá Grande y del canal Maldonado (83.500 personas), y el sector este (49.000).</p>
   <p>Quedaron dentro del área inundada 18 de las 41 escuelas primarias, con unos 5.800 alumnos, y 9 de los 15 centros de salud, entre ellos el Hospital Interzonal Penna. Es decir, buena parte de la infraestructura que se necesita en una emergencia estaba en la zona afectada.</p>
+  <p>Con las isócronas medí qué tan cerca quedaban los servicios que siguieron en pie. En auto, el 41% del área inundada está a 10 minutos o menos de un hospital no inundado, y el 68% a 20 minutos. A pie, en cambio, solo el 13% del área inundada queda a 15 minutos de una escuela primaria no inundada.</p>
   <p class="note">Tocá una zona, escuela o centro de salud para ver sus datos.</p>
   <h2>Método</h2>
   <p class="note">Georreferencié en QGIS un mapa periodístico de las zonas afectadas por el temporal del 7 de marzo de 2025 (5 puntos de control, POSGAR 2007 / Argentina 4, EPSG:5346) y digitalicé las zonas inundadas. Para cada zona estimé la población con los radios censales del Censo 2022 (INDEC) y calculé el área.</p>
   <p class="note">Crucé las zonas con el límite del aglomerado y con las capas de escuelas primarias y establecimientos de salud del aglomerado (plataforma Poblaciones), mediante selección por ubicación, para ver qué establecimientos quedaron adentro.</p>
-  <p class="note">El límite de la inundación sale de un mapa de prensa, no de imágenes satelitales, así que es aproximado. Procesamiento: QGIS. Mapa: Leaflet. Autor: Lucas P. Godoy.</p>
+  <p class="note">Calculé isócronas con el complemento ORS Tools de QGIS (openrouteservice): a pie, de 5 y 15 minutos, desde 17 escuelas primarias fuera de la zona inundada; en auto, de 10 y 20 minutos, desde 5 hospitales fuera de esa zona. Suponen la red vial en condiciones normales, sin calles cortadas por el agua.</p>
+  <p class="note">El límite de la inundación sale de un mapa de prensa, no de imágenes satelitales, así que es aproximado. Procesamiento: QGIS y Python (shapely). Mapa: Leaflet. Autor: Lucas P. Godoy.</p>
 </aside>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -73,7 +81,9 @@ const fmt=n=>Number(n).toLocaleString('es-AR');
 const cap=s=>s.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const layers={};
 const get=f=>fetch('data/'+f).then(r=>r.json());
-Promise.all(['bb_limite.geojson','bb_zonas.geojson','bb_escuelas.geojson','bb_salud.geojson'].map(get)).then(([lim,zon,esc,sal])=>{
+Promise.all(['bb_limite.geojson','bb_zonas.geojson','bb_escuelas.geojson','bb_salud.geojson','bb_iso_escuelas.geojson','bb_iso_salud.geojson'].map(get)).then(([lim,zon,esc,sal,isoE,isoS])=>{
+  const iso=(g,c,big)=>L.geoJSON(g,{interactive:true,style:f=>({color:c,weight:1,fillColor:c,fillOpacity:f.properties.min===big?.18:.4}),onEachFeature:(f,l)=>l.bindPopup(`Hasta ${f.properties.min} minutos`)});
+  layers.isoE=iso(isoE,'#3a8a5c',15);layers.isoS=iso(isoS,'#6b4c9a',20);
   layers.lim=L.geoJSON(lim,{style:{color:'#1d1d1f',weight:1.5,dashArray:'5 4',fill:false},interactive:false}).addTo(map);
   layers.zonas=L.geoJSON(zon,{style:{color:'#1c5a8a',weight:1,fillColor:'#2b7bb9',fillOpacity:.45},
     onEachFeature:(f,l)=>{const p=f.properties;l.bindPopup(`<b>Zona inundada ${p.id}</b><br>Población: ${fmt(p.Poblacion)}<br>Área: ${fmt(p.Area_km2)} km²`)}}).addTo(map);
@@ -83,7 +93,7 @@ Promise.all(['bb_limite.geojson','bb_zonas.geojson','bb_escuelas.geojson','bb_sa
   layers.esc=L.geoJSON(esc,{pointToLayer:pt('dot'),onEachFeature:pop}).addTo(map);
   layers.sal=L.geoJSON(sal,{pointToLayer:pt('sq'),onEachFeature:pop}).addTo(map);
 });
-document.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{const l=layers[i.dataset.l];if(l)i.checked?l.addTo(map):map.removeLayer(l)});
+document.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{const l=layers[i.dataset.l];if(!l)return;if(i.checked){l.addTo(map);if(i.dataset.l.startsWith('iso')){l.bringToBack();layers.lim&&layers.lim.bringToBack()}}else map.removeLayer(l)});
 </script>
 </body>
 </html>
